@@ -1,0 +1,47 @@
+[
+  {
+    "query": "A screenshot of the OMEGA NFC Insurance System website showing the exact design, colors, layout, and visual elements",
+    "image_info": {
+      "url": "https://media.springernature.com/lw1200/springer-static/image/art%3A10.1038%2Fs41591-023-02278-8/MediaObjects/41591_2023_2278_Fig1_HTML.png",
+      "img_format": "PNG",
+      "mode": "RGB",
+      "file_size": 109918,
+      "width": 1200,
+      "height": 800,
+      "total_pixels": 960000,
+      "basic_score": 0.9240569470686886,
+      "file_name": "website_visual_reference_6.png"
+    },
+    "llm_score": null
+  },
+  {
+    "query": "A screenshot of the OMEGA NFC Insurance System website showing the exact design, colors, layout, and visual elements",
+    "image_info": {
+      "url": "https://i.ebayimg.com/images/g/5x4AAeSw6Y9o-C12/s-l1200.jpg",
+      "img_format": "JPEG",
+      "mode": "RGB",
+      "file_size": 114461,
+      "width": 900,
+      "height": 1200,
+      "total_pixels": 1080000,
+      "basic_score": 0.90976135609257,
+      "file_name": "website_visual_reference_5.jpg"
+    },
+    "llm_score": null
+  },
+  {
+    "query": "A screenshot of the OMEGA NFC Insurance System website showing the exact design, colors, layout, and visual elements",
+    "image_info": {
+      "url": "https://gordonluxury.com/cdn/shop/files/Screenshot2025-08-14alle13.19.23.png?v=1755170598&width=1445",
+      "img_format": "PNG",
+      "mode": "RGBA",
+      "file_size": 895680,
+      "width": 694,
+      "height": 876,
+      "total_pixels": 607944,
+      "basic_score": 0.9069850876284986,
+      "file_name": "website_visual_reference_9.png"
+    },
+    "llm_score": null
+  }
+]

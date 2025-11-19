@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OMEGA - نظام التأمين الذكي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Arabic', 'Arial Unicode MS', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 42rem;
+            width: 100%;
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            padding: 2rem;
+            position: relative;
+        }
+
+        .language-switcher {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .language-switcher span {
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .language-button {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .language-button:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+        }
+
+        .language-button .flag {
+            font-size: 1.125rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .description {
+            font-size: 1.125rem;
+            color: #6b7280;
+        }
+
+        .error-message {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 0.5rem;
+        }
+
+        .error-message p {
+            color: #b91c1c;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .verification-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .verification-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .insurance-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1.125rem;
+            text-align: center;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .insurance-input:focus {
+            border-color: #3b82f6;
+        }
+
+        .insurance-input.rtl {
+            text-align: right;
+        }
+
+        .insurance-input.ltr {
+            text-align: left;
+        }
+
+        .verify-button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1.125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .verify-button:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        .verify-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .spinner {
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .sample-numbers {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+        }
+
+        .sample-title {
+            font-size: 0.875rem;
+            color: #6b7280;
+            text-align: center;
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+        }
+
+        .sample-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .sample-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .sample-badge.active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .sample-badge.expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .sample-badge.not-found {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .nfc-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nfc-instruction {
+            text-align: center;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .nfc-button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #4b5563;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .nfc-button:hover:not(:disabled) {
+            background: #374151;
+        }
+
+        .nfc-button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: white;
+            border: 2px solid;
+            border-radius: 0.5rem;
+        }
+
+        .result-section.active {
+            border-left: 6px solid #10b981;
+        }
+
+        .result-section.expired {
+            border-left: 6px solid #ef4444;
+        }
+
+        .result-section.not-found {
+            border-left: 6px solid #6b7280;
+        }
+
+        .result-content {
+            text-align: center;
+        }
+
+        .status-icon {
+            width: 6rem;
+            height: 6rem;
+            margin: 0 auto;
+        }
+
+        .status-icon.active {
+            color: #10b981;
+        }
+
+        .status-icon.expired {
+            color: #ef4444;
+        }
+
+        .status-icon.not-found {
+            color: #6b7280;
+        }
+
+        .status-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-description {
+            color: #6b7280;
+            margin-bottom: 1rem;
+        }
+
+        .customer-details {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        .detail-value {
+            color: #1f2937;
+        }
+
+        .detail-value.mono {
+            font-family: monospace;
+        }
+
+        .instructions {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+        }
+
+        .instructions-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+
+        .instruction-list {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .instruction-number {
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .footer {
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .footer-credit {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+        }
+
+        /* RTL/LTR Support */
+        [dir="rtl"] {
+            direction: rtl;
+        }
+
+        [dir="ltr"] {
+            direction: ltr;
+        }
+
+        /* Language specific styles */
+        .language-ar .insurance-input {
+            text-align: right;
+        }
+
+        .language-en .insurance-input {
+            text-align: left;
+        }
+
+        .language-fr .insurance-input {
+            text-align: left;
+        }
+
+        /* Arabic font support */
+        .arabic-text {
+            font-family: 'Noto Sans Arabic', 'Arial Unicode MS', sans-serif;
+        }
+    </style>
+</head>
+<body class="language-ar">
+    <div class="container" dir="rtl">
+        <!-- Language Switcher -->
+        <div class="language-switcher">
+            <span class="language-label">Language:</span>
+            <button class="language-button" onclick="changeLanguage()">
+                <span class="flag">🇸🇦</span>
+                <span class="language-name">العربية</span>
+            </button>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1 class="title">OMEGA</h1>
+            <h2 class="subtitle" data-ar="نظام التأمين الذكي" data-en="Smart Insurance System" data-fr="Système d'Assurance Intelligent">
+                نظام التأمين الذكي
+            </h2>
+            <p class="description" data-ar="نظام ذكي للتحقق الفوري من صلاحية التأمين" data-en="Smart system for instant insurance validity verification" data-fr="Système intelligent pour la vérification instantanée de validité d'assurance">
+                نظام ذكي للتحقق الفوري من صلاحية التأمين
+            </p>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="error-message" style="display: none;">
+            <p id="errorText"></p>
+        </div>
+
+        <!-- Verification Section -->
+        <div class="verification-section">
+            <h3 class="verification-title" data-ar="التحقق من التأمين" data-en="Insurance Verification" data-fr="Vérification d'Assurance">
+                التحقق من التأمين
+            </h3>
+            
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="insuranceInput" 
+                    class="insurance-input"
+                    placeholder="أدخل رقم التأمين (مثال: 12345678)"
+                    data-ar-placeholder="أدخل رقم التأمين (مثال: 12345678)"
+                    data-en-placeholder="Enter insurance number (example: 12345678)"
+                    data-fr-placeholder="Entrez le numéro d'assurance (exemple: 12345678)"
+                >
+                
+                <button id="verifyButton" class="verify-button" onclick="verifyInsurance()">
+                    <span id="verifyText" data-ar="تحقق" data-en="Verify" data-fr="Vérifier">تحقق</span>
+                </button>
+            </div>
+
+            <!-- Sample Numbers -->
+            <div class="sample-numbers">
+                <p class="sample-title" data-ar="أرقام تجريبية للاختبار" data-en="Sample numbers for testing" data-fr="Numéros d'exemple pour les tests">
+                    أرقام تجريبية للاختبار
+                </p>
+                <div class="sample-badges">
+                    <span class="sample-badge active" data-ar="12345678 (مفعل)" data-en="12345678 (Active)" data-fr="12345678 (Actif)">12345678 (مفعل)</span>
+                    <span class="sample-badge expired" data-ar="44556677 (منتهي)" data-en="44556677 (Expired)" data-fr="44556677 (Expiré)">44556677 (منتهي)</span>
+                    <span class="sample-badge not-found" data-ar="99999999 (غير موجود)" data-en="99999999 (Not Found)" data-fr="99999999 (Non trouvé)">99999999 (غير موجود)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- NFC Section -->
+        <div class="nfc-section" id="nfcSection" style="display: none;">
+            <div class="nfc-instruction" data-ar="أو استخدم تقنية NFC" data-en="Or use NFC technology" data-fr="Ou utilisez la technologie NFC">
+                أو استخدم تقنية NFC
+            </div>
+            
+            <button id="nfcButton" class="nfc-button" onclick="startNFCScan()">
+                <span id="nfcText" data-ar="مسح بطاقة NFC" data-en="Scan NFC Card" data-fr="Scanner la carte NFC">مسح بطاقة NFC</span>
+            </button>
+        </div>
+
+        <!-- Result Display -->
+        <div id="resultSection" class="result-section" style="display: none;">
+            <div class="result-content">
+                <div id="statusIcon"></div>
+                
+                <h2 id="statusTitle" class="status-title"></h2>
+                <p id="statusDescription" class="status-description"></p>
+
+                <div id="customerDetails" class="customer-details" style="display: none;">
+                    <div class="detail-row">
+                        <span class="detail-label" data-ar="الاسم:" data-en="Name:" data-fr="Nom:">الاسم:</span>
+                        <span id="customerName" class="detail-value"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label" data-ar="رقم التأمين:" data-en="Insurance Number:" data-fr="Numéro d'Assurance:">رقم التأمين:</span>
+                        <span id="customerInsuranceNumber" class="detail-value mono"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label" data-ar="تاريخ التفعيل:" data-en="Activation Date:" data-fr="Date d'Activation:">تاريخ التفعيل:</span>
+                        <span id="customerActivationDate" class="detail-value"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label" data-ar="تاريخ الانتهاء:" data-en="Expiry Date:" data-fr="Date d'Expiration:">تاريخ الانتهاء:</span>
+                        <span id="customerExpiryDate" class="detail-value"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3 class="instructions-title" data-ar="تعليمات الاستخدام" data-en="Usage Instructions" data-fr="Instructions d'Utilisation">
+                تعليمات الاستخدام
+            </h3>
+            <div class="instruction-list">
+                <div class="instruction-item">
+                    <span class="instruction-number">1.</span>
+                    <span data-ar="أدخل رقم التأمين يدوياً في الحقل أعلاه أو استخدم تقنية NFC إذا كانت مدعومة" 
+                          data-en="Enter insurance number manually in the field above or use NFC technology if supported"
+                          data-fr="Entrez le numéro d'assurance manuellement dans le champ ci-dessus ou utilisez la technologie NFC si elle est prise en charge">
+                        أدخل رقم التأمين يدوياً في الحقل أعلاه أو استخدم تقنية NFC إذا كانت مدعومة
+                    </span>
+                </div>
+                <div class="instruction-item">
+                    <span class="instruction-number">2.</span>
+                    <span data-ar="اضغط على \"تحقق\" وسيظهر لك النتيجة فوراً مع جميع التفاصيل" 
+                          data-en="Click \"Verify\" and the result will appear immediately with all details"
+                          data-fr="Cliquez sur \"Vérifier\" et le résultat apparaîtra immédiatement avec tous les détails">
+                        اضغط على "تحقق" وسيظهر لك النتيجة فوراً مع جميع التفاصيل
+                    </span>
+                </div>
+                <div class="instruction-item">
+                    <span class="instruction-number">3.</span>
+                    <span data-ar="ستحصل على حالة التأمين مع تفاصيل كاملة (مفعل/منتهي/غير موجود)" 
+                          data-en="You will get insurance status with complete details (active/expired/not found)"
+                          data-fr="Vous obtiendrez le statut d'assurance avec tous les détails (actif/expiré/non trouvé)">
+                        ستحصل على حالة التأمين مع تفاصيل كاملة (مفعل/منتهي/غير موجود)
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p class="footer-text" data-ar="مدعوم بتقنية OMEGA المتطورة" data-en="Powered by advanced OMEGA technology" data-fr="Alimenté par la technologie OMEGA avancée">
+                مدعوم بتقنية OMEGA المتطورة
+            </p>
+            <p class="footer-credit">Created by MiniMax Agent</p>
+        </div>
+    </div>
+
+    <script>
+        // Local insurance data (without database)
+        const insuranceData = {
+            '12345678': {
+                status: 'active',
+                name: 'أحمد محمد علي',
+                insuranceNumber: '12345678',
+                activationDate: '2024-01-01',
+                expiryDate: '2026-11-03'
+            },
+            '87654321': {
+                status: 'active',
+                name: 'فاطمة حسن',
+                insuranceNumber: '87654321',
+                activationDate: '2024-06-01',
+                expiryDate: '2025-12-31'
+            },
+            '11223344': {
+                status: 'active',
+                name: 'خالد عبدالله',
+                insuranceNumber: '11223344',
+                activationDate: '2024-03-15',
+                expiryDate: '2026-01-15'
+            },
+            '55667788': {
+                status: 'active',
+                name: 'نورا سعيد',
+                insuranceNumber: '55667788',
+                activationDate: '2024-01-20',
+                expiryDate: '2026-06-30'
+            },
+            '99887766': {
+                status: 'active',
+                name: 'محمد الأحمد',
+                insuranceNumber: '99887766',
+                activationDate: '2024-02-10',
+                expiryDate: '2026-05-15'
+            },
+            '44556677': {
+                status: 'expired',
+                name: 'سارة خالد',
+                insuranceNumber: '44556677',
+                activationDate: '2023-06-01',
+                expiryDate: '2025-01-01'
+            },
+            '33445566': {
+                status: 'expired',
+                name: 'عمر حسين',
+                insuranceNumber: '33445566',
+                activationDate: '2023-08-15',
+                expiryDate: '2025-10-15'
+            },
+            '22334455': {
+                status: 'expired',
+                name: 'ليلى محمود',
+                insuranceNumber: '22334455',
+                activationDate: '2023-05-20',
+                expiryDate: '2024-11-03'
+            },
+            '66778899': {
+                status: 'expired',
+                name: 'يوسف إبراهيم',
+                insuranceNumber: '66778899',
+                activationDate: '2023-09-01',
+                expiryDate: '2025-03-01'
+            },
+            '12121212': {
+                status: 'active',
+                name: 'عائشة الزهراني',
+                insuranceNumber: '12121212',
+                activationDate: '2024-11-03',
+                expiryDate: '2025-11-03'
+            }
+        };
+
+        // Translations
+        const translations = {
+            ar: {
+                active: 'مفعّل',
+                expired: 'غير مفعّل',
+                notFound: 'غير موجود',
+                activeDesc: 'تأمينك مفعّل وصالح للاستخدام',
+                expiredDesc: 'انتهت صلاحية التأمين، يرجى التجديد',
+                notFoundDesc: 'رقم التأمين غير موجود في قاعدة البيانات',
+                verifying: 'جاري التحقق...',
+                scanning: 'جاري المسح... قرّب البطاقة من القارئ',
+                nfcNotSupported: 'جهازك لا يدعم تقنية NFC. يمكنك استخدام الإدخال اليدوي.',
+                serverConnection: 'فشل في التحقق من رقم التأمين. تحقق من صحة الرقم.',
+                languageName: 'العربية'
+            },
+            en: {
+                active: 'Active',
+                expired: 'Expired',
+                notFound: 'Not Found',
+                activeDesc: 'Your insurance is active and valid for use',
+                expiredDesc: 'Insurance has expired, please renew',
+                notFoundDesc: 'Insurance number not found in database',
+                verifying: 'Verifying...',
+                scanning: 'Scanning... Bring card close to reader',
+                nfcNotSupported: 'Your device does not support NFC technology. You can use manual input.',
+                serverConnection: 'Failed to verify insurance number. Please check the number accuracy.',
+                languageName: 'English'
+            },
+            fr: {
+                active: 'Actif',
+                expired: 'Expiré',
+                notFound: 'Non trouvé',
+                activeDesc: 'Votre assurance est active et valide pour utilisation',
+                expiredDesc: 'L\'assurance a expiré, veuillez renouveler',
+                notFoundDesc: 'Numéro d\'assurance non trouvé dans la base de données',
+                verifying: 'Vérification...',
+                scanning: 'Balayage... Approchez la carte du lecteur',
+                nfcNotSupported: 'Votre appareil ne prend pas en charge la technologie NFC. Vous pouvez utiliser la saisie manuelle.',
+                serverConnection: 'Échec de la vérification du numéro d\'assurance. Veuillez vérifier l\'exactitude du numéro.',
+                languageName: 'Français'
+            }
+        };
+
+        // Current language state
+        let currentLanguage = 'ar';
+        let isLoading = false;
+
+        // Check NFC support
+        function checkNFCSupport() {
+            if ('NDEFReader' in window) {
+                document.getElementById('nfcSection').style.display = 'block';
+            }
+        }
+
+        // Language switching
+        function changeLanguage() {
+            const languages = ['ar', 'en', 'fr'];
+            const currentIndex = languages.indexOf(currentLanguage);
+            const nextIndex = (currentIndex + 1) % languages.length;
+            currentLanguage = languages[nextIndex];
+            
+            updateLanguage();
+            localStorage.setItem('omega-language', currentLanguage);
+        }
+
+        function updateLanguage() {
+            const body = document.body;
+            const container = document.querySelector('.container');
+            
+            // Update body and container direction
+            if (currentLanguage === 'ar') {
+                body.className = 'language-ar';
+                container.setAttribute('dir', 'rtl');
+                body.setAttribute('lang', 'ar');
+            } else {
+                body.className = `language-${currentLanguage}`;
+                container.setAttribute('dir', 'ltr');
+                body.setAttribute('lang', currentLanguage);
+            }
+
+            // Update language switcher
+            const flagMap = { ar: '🇸🇦', en: '🇺🇸', fr: '🇫🇷' };
+            document.querySelector('.language-button .flag').textContent = flagMap[currentLanguage];
+            document.querySelector('.language-button .language-name').textContent = translations[currentLanguage].languageName;
+
+            // Update all translatable elements
+            const elements = document.querySelectorAll('[data-ar]');
+            elements.forEach(element => {
+                const key = currentLanguage;
+                const translation = element.getAttribute(`data-${key}`);
+                if (translation) {
+                    if (element.tagName === 'INPUT') {
+                        element.placeholder = translation;
+                    } else {
+                        element.textContent = translation;
+                    }
+                }
+            });
+
+            // Update input alignment
+            const input = document.getElementById('insuranceInput');
+            if (currentLanguage === 'ar') {
+                input.className = 'insurance-input rtl';
+            } else {
+                input.className = 'insurance-input ltr';
+            }
+        }
+
+        // Insurance verification function
+        function verifyInsurance(insuranceNumber = null) {
+            const input = document.getElementById('insuranceInput');
+            const number = insuranceNumber || input.value.trim();
+            
+            if (!number) {
+                showError(currentLanguage === 'ar' ? 'يرجى إدخال رقم التأمين' : 
+                         currentLanguage === 'en' ? 'Please enter insurance number' : 
+                         'Veuillez entrer le numéro d\'assurance');
+                return;
+            }
+
+            setLoading(true);
+            hideError();
+            hideResult();
+
+            // Simulate API delay
+            setTimeout(() => {
+                const customer = insuranceData[number];
+                
+                if (customer) {
+                    showResult(customer);
+                } else {
+                    showNotFound();
+                }
+                
+                setLoading(false);
+            }, 1000);
+        }
+
+        // NFC scanning
+        function startNFCScan() {
+            if (!('NDEFReader' in window)) {
+                showError(translations[currentLanguage].nfcNotSupported);
+                return;
+            }
+
+            const button = document.getElementById('nfcButton');
+            button.disabled = true;
+            button.innerHTML = `<div class="loading"><div class="spinner"></div><span>${translations[currentLanguage].scanning}</span></div>`;
+
+            try {
+                // @ts-ignore
+                const ndef = new NDEFReader();
+                ndef.scan();
+
+                ndef.addEventListener('reading', ({ serialNumber }) => {
+                    console.log('تم قراءة البطاقة:', serialNumber);
+                    const cleanNumber = serialNumber.replace(/:/g, '');
+                    verifyInsurance(cleanNumber);
+                    resetNFCButton();
+                });
+
+                ndef.addEventListener('readingerror', () => {
+                    showError(currentLanguage === 'ar' ? 'خطأ في قراءة البطاقة' : 
+                             currentLanguage === 'en' ? 'Error reading the card' : 
+                             'Erreur de lecture de la carte');
+                    resetNFCButton();
+                });
+            } catch (err) {
+                showError(translations[currentLanguage].nfcNotSupported);
+                resetNFCButton();
+            }
+        }
+
+        function resetNFCButton() {
+            const button = document.getElementById('nfcButton');
+            button.disabled = false;
+            button.innerHTML = `<span data-ar="مسح بطاقة NFC" data-en="Scan NFC Card" data-fr="Scanner la carte NFC">${translations[currentLanguage].scanning.includes('جاري') ? 'مسح بطاقة NFC' : currentLanguage === 'en' ? 'Scan NFC Card' : 'Scanner la carte NFC'}</span>`;
+        }
+
+        // UI Helper functions
+        function setLoading(loading) {
+            isLoading = loading;
+            const button = document.getElementById('verifyButton');
+            const input = document.getElementById('insuranceInput');
+            
+            if (loading) {
+                button.disabled = true;
+                button.innerHTML = `<div class="loading"><div class="spinner"></div><span>${translations[currentLanguage].verifying}</span></div>`;
+                input.disabled = true;
+            } else {
+                button.disabled = false;
+                button.innerHTML = `<span data-ar="تحقق" data-en="Verify" data-fr="Vérifier">${translations[currentLanguage].active === 'مفعّل' ? 'تحقق' : currentLanguage === 'en' ? 'Verify' : 'Vérifier'}</span>`;
+                input.disabled = false;
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        function showResult(customer) {
+            const resultSection = document.getElementById('resultSection');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusDescription = document.getElementById('statusDescription');
+            const customerDetails = document.getElementById('customerDetails');
+
+            // Set status-specific styling and content
+            resultSection.className = `result-section ${customer.status}`;
+            
+            let iconSVG = '';
+            if (customer.status === 'active') {
+                iconSVG = '<svg class="status-icon active" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+            } else if (customer.status === 'expired') {
+                iconSVG = '<svg class="status-icon expired" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>';
+            }
+
+            statusIcon.innerHTML = iconSVG;
+            statusTitle.textContent = translations[currentLanguage][customer.status];
+            statusDescription.textContent = translations[currentLanguage][customer.status + 'Desc'];
+
+            // Show customer details
+            document.getElementById('customerName').textContent = customer.name;
+            document.getElementById('customerInsuranceNumber').textContent = customer.insuranceNumber;
+            document.getElementById('customerActivationDate').textContent = customer.activationDate;
+            document.getElementById('customerExpiryDate').textContent = customer.expiryDate;
+            customerDetails.style.display = 'block';
+
+            resultSection.style.display = 'block';
+        }
+
+        function showNotFound() {
+            const resultSection = document.getElementById('resultSection');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusDescription = document.getElementById('statusDescription');
+            const customerDetails = document.getElementById('customerDetails');
+
+            resultSection.className = 'result-section not-found';
+            statusIcon.innerHTML = '<svg class="status-icon not-found" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path></svg>';
+            statusTitle.textContent = translations[currentLanguage].notFound;
+            statusDescription.textContent = translations[currentLanguage].notFoundDesc;
+            customerDetails.style.display = 'none';
+
+            resultSection.style.display = 'block';
+        }
+
+        function hideResult() {
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        // Event listeners
+        document.getElementById('insuranceInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyInsurance();
+            }
+        });
+
+        // Sample number click handlers
+        document.querySelectorAll('.sample-badge').forEach(badge => {
+            badge.addEventListener('click', function() {
+                const number = this.textContent.split(' ')[0];
+                document.getElementById('insuranceInput').value = number;
+                verifyInsurance(number);
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load saved language
+            const savedLanguage = localStorage.getItem('omega-language');
+            if (savedLanguage && translations[savedLanguage]) {
+                currentLanguage = savedLanguage;
+            }
+            
+            updateLanguage();
+            checkNFCSupport();
+        });
+    </script>
+</body>
+</html>
